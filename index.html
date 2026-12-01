@@ -732,7 +732,11 @@ let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 apply();open(D.cur);layout();
 if(D.sample)setTimeout(()=>toast('Carta de exemplo — escreva por cima ou pegue uma folha nova na Caixa'),600);
-try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+// atualização automática: procura versão nova ao abrir e ao voltar pro app, e recarrega uma vez quando ela chega
+try{if('serviceWorker' in navigator&&window.top===window){const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;commit();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}location.reload()}})}}catch(e){}
 }
 </script>
 </body>
