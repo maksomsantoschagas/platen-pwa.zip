@@ -528,17 +528,19 @@ const charW=()=>{if(cwC)return cwC;const pr=document.createElement('span');pr.cl
 addEventListener('resize',()=>{cwC=0;render()});try{document.fonts.ready.then(()=>{cwC=0})}catch(e){}
 const el=i=>$(`#typed [data-i="${i}"]`);
 const breakAt=(i,insert)=>{if(insert)model.splice(i,0,{c:'\n',x:0});else model[i].c='\n';cr=true;commit();syncTa();snd('bell');render()};
-const autoWrap=()=>{const L=model.length-1;if(L<0)return;const tr=$('#typed').getBoundingClientRect(),cw=charW(),last=model[L];
-  if(last.c===' '){const c=$('#caret').getBoundingClientRect();if(!last.x&&c.left+cw*.5>tr.right){breakAt(L,false)}return}
+const autoWrap=()=>{const L=model.length-1;if(L<0)return;const T=$('#typed'),TW=T.clientWidth,cw=charW(),last=model[L];
+  // mede pela posição de layout (offset), que não muda com a animação da letra batendo
+  const right=e=>e.offsetLeft+e.offsetWidth;
+  if(last.c===' '){const c=$('#caret');if(!last.x&&c&&c.offsetLeft+cw*.5>TW){breakAt(L,false)}return}
   let ws=L;while(ws>0&&model[ws-1].c!==' '&&model[ws-1].c!=='\n')ws--;
   const first=el(ws),le=el(L);if(!first||!le)return;
   // palavra longa demais para a linha: quebra antes da última letra
-  if(le.getBoundingClientRect().right>tr.right+1){breakAt(L,true);return}
+  if(right(le)>TW+1){breakAt(L,true);return}
   // a palavra pulou de linha sozinha: transforma o espaço anterior numa volta do carro
   if(ws>0&&model[ws-1].c===' '&&!model[ws-1].x){let j=ws-2;while(j>=0&&(model[j].c===' '))j--;const pe=j>=0&&model[j].c!=='\n'?el(j):null;
-    if(pe&&first.getBoundingClientRect().top>pe.getBoundingClientRect().top+4){breakAt(ws-1,false);return}}
+    if(pe&&first.offsetTop>pe.offsetTop+4){breakAt(ws-1,false);return}}
   // sininho de aviso perto do fim da linha
-  const r=le.getBoundingClientRect();if(r.right>tr.right-cw*6&&dingTop!==Math.round(r.top+scrollY)){dingTop=Math.round(r.top+scrollY);snd('ding')}};
+  if(right(le)>TW-cw*6&&dingTop!==le.offsetTop){dingTop=le.offsetTop;snd('ding')}};
 ['click','keyup','select','focus'].forEach(e=>ta.addEventListener(e,endSel));
 const focusTa=()=>{ta.focus({preventScroll:true});endSel()};
 $('#sheet').addEventListener('click',focusTa);
