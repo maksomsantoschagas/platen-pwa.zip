@@ -309,6 +309,7 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
     <div class="row col"><span class="lb">Tipo de máquina</span><div class="seg" data-seg="sndT"><button data-v="classica">Clássica</button><button data-v="suave">Suave</button><button data-v="antiga">Antiga</button></div></div>
   </div>
   <div class="grp"><h3>Teclado físico</h3>
+    <div class="row"><label>Esconder o teclado da tela<small>Quando você digita no teclado físico, o teclado da tela e a barra de atalhos dele ficam escondidos. Toque na cápsula se precisar dele.</small></label><input type="checkbox" class="sw" data-k="hideKb"></div>
     <div class="row col"><span class="lb">Teclado Bluetooth<small>É só começar a digitar, sem tocar na tela. Tab avança 5 casas e → avança uma.</small></span>
       <div class="btns" style="font-size:14px;gap:12px 18px"><span><span class="kbd">Ctrl</span>+<span class="kbd">N</span> nova folha</span><span><span class="kbd">Ctrl</span>+<span class="kbd">B</span> caixa</span><span><span class="kbd">Ctrl</span>+<span class="kbd">L</span> luminária</span><span><span class="kbd">Ctrl</span>+<span class="kbd">P</span> pingentes</span><span><span class="kbd">Ctrl</span>+<span class="kbd">,</span> ajustes</span><span><span class="kbd">Esc</span> fechar</span></div></div>
   </div>
@@ -337,7 +338,7 @@ const COLS=['#f1ede4','#e2642c','#a9583a','#93a37f','#2f5fc0','#33363a','#e0ac2e
 const CAPS=[['classico','Clássico'],['voxel','Voxel'],['rocha','Rocha vulcânica'],['vidro','Vidro do mar'],['couro','Couro de sela'],['azulejo','Azulejo'],['chita','Chita'],['abobora','Abóbora']];
 const PAPERS={lisa:{n:'Lisa'},pautada:{n:'Pautada',line:'#2f5fa84a'},coracao:{n:'Coração',img:1,line:'#0000003d'},estrelas:{n:'Céu dourado',img:1,line:'#d9b36a80',ink:'#efdcaa',dark:1},historia:{n:'História',img:1,line:'#5a3d1f50'},lua:{n:'Fases da lua',img:1,line:'#3c466055'}};
 const FLW=['#e2642c','#cf5a8a','#e0ac2e','#5a7fd0','#9a6bc4','#4f9a6a'];
-const DEF={folha:'lisa',paper:'curved',ink:90,inkT:'nova',rib:0,fix:true,snd:true,sndT:'classica',vol:80,night:false,tone:38,light:60,beam:60,cshape:'classico',ccol:0,fin:'grafite',end:'bloco',charms:['cogumelo','estrela'],seal:'flor',sealL:'P',sealPhoto:'',margin:'nenhuma',paperSz:'A4'};
+const DEF={hideKb:true,folha:'lisa',paper:'curved',ink:90,inkT:'nova',rib:0,fix:true,snd:true,sndT:'classica',vol:80,night:false,tone:38,light:60,beam:60,cshape:'classico',ccol:0,fin:'grafite',end:'bloco',charms:['cogumelo','estrela'],seal:'flor',sealL:'P',sealPhoto:'',margin:'nenhuma',paperSz:'A4'};
 
 // patterns
 const url=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`,X="xmlns='http://www.w3.org/2000/svg'";
@@ -556,13 +557,18 @@ addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;
     if(k==='p'){e.preventDefault();$('.qb[data-q=charm]').click();return}
     return}
   if(openP||e.altKey||typingTarget(e.target))return;
+  if(e.key.length===1&&e.keyCode!==229&&!e.isComposing)hwSeen();
   if(e.key.length===1||e.key==='Enter'||e.key==='Backspace'||e.key==='Tab'){if(document.activeElement!==ta)focusTa()}},true);
+// com teclado físico, pede ao Android para não abrir o teclado da tela (e a barra de atalhos dele)
+let hw=false;
+const setHW=on=>{if(hw===on)return;hw=on;ta.inputMode=on?'none':'text';if(document.activeElement===ta)setTimeout(()=>{ta.blur();focusTa()},150)};
+const hwSeen=()=>{if(S.hideKb)setHW(true)};
 const feed=str=>{ta.value+=str;ta.dispatchEvent(new Event('input'))};
 ta.addEventListener('keydown',e=>{
   if(e.key==='Tab'){e.preventDefault();const tr=$('#typed .ln:last-child');feed('     ');return}
   if(e.key==='ArrowRight'){e.preventDefault();feed(' ');return}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Home'||e.key==='End'||e.key==='Delete'){e.preventDefault()}});
-const togKey=e=>{e&&e.stopPropagation&&e.stopPropagation();if(document.activeElement===ta)ta.blur();else focusTa()};
+const togKey=e=>{e&&e.stopPropagation&&e.stopPropagation();if(document.activeElement===ta&&!hw)ta.blur();else{if(hw)setHW(false);focusTa()}};
 
 // capsule: tap = keyboard, drag = column, hold = lamp
 {const car=$('#car');let drag=null;
@@ -676,7 +682,7 @@ $('#sFolha').addEventListener('click',e=>{const b=e.target.closest('.shp');if(!b
 $('#sRib').innerHTML=RIBS.map(([c,n],i)=>`<button class="dot" style="background:${c}" data-i="${i}" aria-label="Fita ${n}"></button>`).join('');
 $('#sCol').innerHTML=COLS.map((c,i)=>`<button class="dot" style="background:${c}" data-i="${i}" aria-label="Cor ${i+1}"></button>`).join('');
 $('#sShape').innerHTML=CAPS.map(([v,n])=>`<button class="shp" data-v="${v}"><span class="cap2 sh-${v}"><i></i><i></i><i></i></span>${n}</button>`).join('');
-const changed=k=>{apply();save();if(k==='folha'){cwC=0;render();layout()}curveSoon();if(k==='inkT')render();if(k==='rib'||k==='inkT')hit()};
+const changed=k=>{if(k==='hideKb'&&!S.hideKb)setHW(false);apply();save();if(k==='folha'){cwC=0;render();layout()}curveSoon();if(k==='inkT')render();if(k==='rib'||k==='inkT')hit()};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
   if(e.target.type==='range')S[k]=+e.target.value;else if(e.target.type==='checkbox')return;else S[k]=e.target.value.trim().slice(0,2)||'P';changed(k)});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&e.target.type==='checkbox'){S[k]=e.target.checked;changed(k)}});
