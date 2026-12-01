@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1916">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>Platen — papel e tinta</title>
+<title>Datilo — papel e tinta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style id="pgStyle">@page{size:A4;margin:20mm}</style>
@@ -197,7 +197,7 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
 </head>
 <body>
 <header class="bar">
-  <div class="brand">Platen<b>.</b></div><span class="count" id="cc">0 / 3.000</span>
+  <div class="brand">Datilo<b>.</b></div><span class="count" id="cc">0 / 3.000</span>
   <button class="ib" id="bShare" aria-label="Compartilhar texto"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></button>
   <button class="ib" id="bFile" aria-label="Arquivar numa divisória"><svg viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9"/><path d="M12 12v5M9.5 14.5L12 17l2.5-2.5"/></svg></button>
   <button class="ib" id="bBox" aria-label="Caixa de cartas"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3z"/><path d="M5 8V4h14v4M10 12h4"/></svg></button>
@@ -650,7 +650,7 @@ $('#bFile').addEventListener('click',()=>{drawFile();showP($('#pFile'))});
 
 // share
 $('#bShare').addEventListener('click',async()=>{const t=live().trim();if(!t){toast('A folha ainda está em branco');return}
-  try{if(navigator.share&&window.top===window){await navigator.share({title:'Platen',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.share&&window.top===window){await navigator.share({title:'Datilo',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){toast('Não deu pra copiar')}});
 
 // settings
@@ -719,9 +719,9 @@ $('#bPrint').addEventListener('click',()=>{$('#pgStyle').textContent=`@page{size
   try{print()}catch(e){toast('Não deu pra abrir a impressão')}});
 
 // backup
-const dump=()=>JSON.stringify({app:'platen',v:2,at:new Date().toISOString(),notes:D.notes,divs:D.divs,s:S},null,1);
+const dump=()=>JSON.stringify({app:'datilo',v:2,at:new Date().toISOString(),notes:D.notes,divs:D.divs,s:S},null,1);
 $('#bExp').addEventListener('click',()=>{if(window.top!==window){toast('Na prévia o download é bloqueado. Use Copiar backup.');return}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download=`platen-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();toast('Backup gerado')}catch(e){toast('Download bloqueado. Use Copiar backup.')}});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download=`datilo-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();toast('Backup gerado')}catch(e){toast('Download bloqueado. Use Copiar backup.')}});
 $('#bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());toast('Backup copiado')}catch(e){toast('Não deu pra copiar')}});
 $('#fImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(!Array.isArray(j.notes))throw 0;
   const dids=new Set(D.divs.map(d=>d.id));(Array.isArray(j.divs)?j.divs:[]).forEach(d=>{if(d&&!dids.has(String(d.id))&&typeof d.name==='string')D.divs.push({id:String(d.id),name:d.name.slice(0,24),f:(+d.f||0)%FLW.length})});
