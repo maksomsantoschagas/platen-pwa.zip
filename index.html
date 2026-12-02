@@ -180,6 +180,15 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .note{font-size:12px;color:var(--mute);margin-top:14px}
 #printArea{display:none}
+/* cordinha de abajur */
+.pull{position:fixed;top:58px;right:max(12px,env(safe-area-inset-right));z-index:7;width:30px;height:156px;padding:0;border:0;background:none;cursor:pointer;touch-action:none;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.pull svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 0}
+.pull.yank svg{animation:yank .45s cubic-bezier(.3,0,.3,1)}
+.pull .knob{transition:fill .3s,filter .3s}
+.night .pull .knob{fill:#ffd27a;filter:drop-shadow(0 0 7px #ffcf70)}
+.pull:focus-visible{outline-offset:4px;border-radius:6px}
+@keyframes sway{0%,100%{rotate:-3.5deg}50%{rotate:3.5deg}}
+@keyframes yank{30%{transform:translateY(24px) scaleY(1.05)}62%{transform:translateY(-5px)}82%{transform:translateY(2px)}}
 #deco{position:fixed;bottom:0;z-index:0;pointer-events:none;background:var(--decoimg,none) center top/cover no-repeat,var(--paper);box-shadow:0 -10px 40px #000a}
 #deco[hidden]{display:none}
 #deco svg{position:absolute;inset:0;width:100%;height:100%}
@@ -227,11 +236,15 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
 <nav class="qbar" aria-label="Barra rápida">
   <button class="qb" data-q="paper"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>Papel</button>
   <button class="qb" data-q="rib"><span class="rd"></span>Fita</button>
-  <button class="qb" data-q="night"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 8H5z"/><path d="M12 11v7M8 21h8"/></svg>Luz</button>
   <button class="qb" data-q="charm"><svg viewBox="0 0 24 24"><path d="M12 2v6"/><path d="M6 12a6 5 0 0 1 12 0z"/><path d="M10 12h4l-.5 6a1.5 1.5 0 0 1-3 0z"/></svg>Pingentes</button>
   <button class="qb" data-q="snd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Som</button>
 </nav>
 
+<button class="pull" id="pull" aria-label="Cordinha da luminária: toque para acender ou apagar, segure para ajustar"><svg viewBox="0 0 30 156" aria-hidden="true">
+  <defs><linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8a6a2c"/><stop offset=".45" stop-color="#f0d58c"/><stop offset="1" stop-color="#7a5a22"/></linearGradient></defs>
+  <rect x="7" y="0" width="16" height="6" rx="2" fill="#2a2724"/><g fill="url(#brass)" stroke="#5a4214" stroke-width=".4"><circle cx="15" cy="10" r="1.7"/><circle cx="15" cy="15" r="1.7"/><circle cx="15" cy="20" r="1.7"/><circle cx="15" cy="25" r="1.7"/><circle cx="15" cy="30" r="1.7"/><circle cx="15" cy="35" r="1.7"/><circle cx="15" cy="40" r="1.7"/><circle cx="15" cy="45" r="1.7"/><circle cx="15" cy="50" r="1.7"/><circle cx="15" cy="55" r="1.7"/><circle cx="15" cy="60" r="1.7"/><circle cx="15" cy="65" r="1.7"/><circle cx="15" cy="70" r="1.7"/><circle cx="15" cy="75" r="1.7"/><circle cx="15" cy="80" r="1.7"/><circle cx="15" cy="85" r="1.7"/><circle cx="15" cy="90" r="1.7"/><circle cx="15" cy="95" r="1.7"/><circle cx="15" cy="100" r="1.7"/><circle cx="15" cy="105" r="1.7"/><circle cx="15" cy="110" r="1.7"/><circle cx="15" cy="115" r="1.7"/></g>
+  <path class="knob" d="M15 118c-6 6-8.5 15-8.5 21a8.5 8.5 0 0 0 17 0c0-6-2.5-15-8.5-21z" fill="url(#brass)" stroke="#5a4214" stroke-width=".6"/>
+  <ellipse cx="12" cy="136" rx="2" ry="4" fill="#fff8" /></svg></button>
 <div class="scrim" id="scrim"></div>
 
 <section class="panel" id="pBox" aria-label="Caixa"><div class="inner">
@@ -297,7 +310,7 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
     <div class="row"><span class="lb">Carimbo com foto<small>A foto vira um relevo no papel</small></span><label class="btn">Escolher foto<input type="file" id="fPhoto" accept="image/*" hidden></label></div>
   </div>
   <div class="grp"><h3>Luminária</h3>
-    <div class="row"><label>Escrita noturna<small>Também abre segurando a cápsula</small></label><input type="checkbox" class="sw" data-k="night"></div>
+    <div class="row"><label>Escrita noturna<small>Puxe a cordinha no canto da tela; segure a cordinha ou a cápsula para ajustar</small></label><input type="checkbox" class="sw" data-k="night"></div>
     <div class="row"><label>Tom da luz</label><input type="range" data-k="tone" min="14" max="60"></div>
     <div class="row"><label>Intensidade da luz</label><input type="range" data-k="light" min="5" max="100"></div>
     <div class="row"><label>Feixe da luz</label><input type="range" data-k="beam" min="30" max="120"></div>
@@ -495,6 +508,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const snd=type=>{if(!S.snd)return;try{if(!ctx())return;
   const T=S.sndT,v=.9+Math.random()*.2,soft=T==='suave'?.45:1,low=T==='antiga'?.75:T==='suave'?.8:1;
   if(type==='tick'){noise(.008,'highpass',3500,.7,.5*soft);return}
+  if(type==='lamp'){noise(.005,'highpass',3200,.7,.9*soft);thump(320,140,.035,.35*soft);noise(.004,'highpass',2600,.7,.6*soft,.085);buzz(15);return}
   if(type==='ding'){ring(1980,.6,.09*soft);ring(2970,.4,.03*soft);return}
   if(type==='key'){ // estalo do tipo batendo + corpo da máquina + leve metal
     noise(.006,'highpass',2600*low*v,.7,1.1*soft);
@@ -552,7 +566,7 @@ addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;
   if(mod&&!e.altKey){const k=e.key.toLowerCase();
     if(k==='n'){e.preventDefault();$('#bNew').click();return}
     if(k==='b'){e.preventDefault();openP?closeP():$('#bBox').click();return}
-    if(k==='l'){e.preventDefault();S.night=!S.night;changed('night');toast(S.night?'Luminária acesa':'Luminária apagada');return}
+    if(k==='l'){e.preventDefault();pullLamp();return}
     if(k===','){e.preventDefault();openP?closeP():$('#bSet').click();return}
     if(k==='p'){e.preventDefault();$('.qb[data-q=charm]').click();return}
     return}
@@ -719,6 +733,15 @@ $('.qbar').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)re
   if(k==='snd')S.snd=!S.snd;
   changed(k);if(k==='snd'&&S.snd)snd('key');toast(k==='rib'?`Fita ${RIBS[S.rib][1].toLowerCase()}`:k==='night'?(S.night?'Luminária acesa — segure a cápsula para ajustar':'Luminária apagada'):k==='snd'?(S.snd?'Som ligado':'Som desligado'):(S.paper==='curved'?'Papel curvo':'Papel plano'))});
 
+// cordinha: toque puxa e acende/apaga; segurar abre os ajustes da luz
+const pullLamp=()=>{const pl=$('#pull');pl.classList.remove('yank');void pl.offsetWidth;pl.classList.add('yank');
+  setTimeout(()=>{S.night=!S.night;changed('night');snd('lamp');toast(S.night?'Luminária acesa':'Luminária apagada')},150)};
+{const pl=$('#pull');let lp=null,longed=false;
+  pl.addEventListener('pointerdown',e=>{e.preventDefault();longed=false;clearTimeout(lp);lp=setTimeout(()=>{longed=true;if(!S.night){S.night=true;changed('night');snd('lamp')}showP($('#pLamp'))},600)});
+  pl.addEventListener('pointerup',()=>{clearTimeout(lp);if(!longed)pullLamp()});
+  ['pointerleave','pointercancel'].forEach(ev=>pl.addEventListener(ev,()=>clearTimeout(lp)));
+  pl.addEventListener('click',e=>e.preventDefault());
+  pl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pullLamp()}});}
 // print
 $('#bPrint').addEventListener('click',()=>{$('#pgStyle').textContent=`@page{size:${S.paperSz};margin:20mm}`;
   $('#printArea').innerHTML=`<div class="seal">${sealSVG()}</div><div class="typed">${$('#typed').innerHTML.replace(/<span class="caret"[^>]*><\/span>/,'')}</div>`;
