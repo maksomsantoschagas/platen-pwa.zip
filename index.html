@@ -183,9 +183,11 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
 /* leque de hastes */
 .fan{position:absolute;left:50%;width:calc(var(--cw)*1.9);height:calc(var(--cw)*1.9*.52);translate:-50% 0;bottom:calc((var(--ch) + var(--rh))/2 - 4px);pointer-events:none;display:none}
 .fan svg{display:block;width:100%;height:100%;overflow:visible}
-.fan .tb{transform-box:view-box;transform-origin:100px 100px}
+.tb{transform-box:view-box;transform-origin:100px 100px}
 .car.leque .fan{display:block}.car.leque .cap2{opacity:0}.car.leque .stem{display:none}
-.fanp{width:84px;height:44px;display:block}.fanp svg{width:100%;height:100%;overflow:visible}
+.fanp{position:relative;display:block;width:92px;height:46px;border-radius:10px;background:#f4efe4;box-shadow:0 3px 8px #0006,inset 0 0 0 1px #ffffff60;overflow:hidden}
+.fanp svg{position:absolute;left:50%;bottom:12px;width:70px;height:37px;translate:-50% 0;overflow:visible}
+.fanp::after{content:"";position:absolute;left:4px;right:4px;bottom:6px;height:8px;border-radius:4px;background:linear-gradient(#7d8084,#3c3f43 45%,#55585c 75%,#1d1f21)}
 /* cordinha de abajur */
 .pull{position:fixed;top:58px;right:max(12px,env(safe-area-inset-right));z-index:7;width:30px;height:156px;padding:0;border:0;background:none;cursor:pointer;touch-action:none;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
 .pull svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 0}
@@ -713,7 +715,7 @@ $('#sFolha').innerHTML=Object.entries(PAPERS).map(([k,v])=>`<button class="shp" 
 $('#sFolha').addEventListener('click',e=>{const b=e.target.closest('.shp');if(!b)return;S.folha=b.dataset.v;changed('folha')});
 $('#sRib').innerHTML=RIBS.map(([c,n],i)=>`<button class="dot" style="background:${c}" data-i="${i}" aria-label="Fita ${n}"></button>`).join('');
 $('#sCol').innerHTML=COLS.map((c,i)=>`<button class="dot" style="background:${c}" data-i="${i}" aria-label="Cor ${i+1}"></button>`).join('');
-$('#sShape').innerHTML=CAPS.map(([v,n])=>`<button class="shp" data-v="${v}">${v==='leque'?`<span class="fanp">${fanSVG(14)}</span>`:`<span class="cap2 sh-${v}"><i></i><i></i><i></i></span>`}${n}</button>`).join('');
+$('#sShape').innerHTML=CAPS.map(([v,n])=>`<button class="shp" data-v="${v}">${v==='leque'?`<span class="fanp">${fanSVG(20)}</span>`:`<span class="cap2 sh-${v}"><i></i><i></i><i></i></span>`}${n}</button>`).join('');
 const changed=k=>{if(k==='hideKb'&&!S.hideKb)setHW(false);apply();save();if(k==='folha'){cwC=0;render();layout()}if(k==='cshape')layout();curveSoon();if(k==='inkT')render();if(k==='rib'||k==='inkT')hit()};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
   if(e.target.type==='range')S[k]=+e.target.value;else if(e.target.type==='checkbox')return;else S[k]=e.target.value.trim().slice(0,2)||'P';changed(k)});
