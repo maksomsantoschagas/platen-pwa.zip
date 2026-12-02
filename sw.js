@@ -1,5 +1,5 @@
 // v16 — páginas sempre da rede quando houver internet; imagens do cache
-const C='datilo-v20',F=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-maskable.png','icon-180.png','folha-coracao.jpg','folha-estrelas.jpg','folha-historia.jpg','folha-lua.jpg','folha-coracao-p.jpg','folha-estrelas-p.jpg','folha-historia-p.jpg','folha-lua-p.jpg'];
+const C='datilo-v21',F=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-maskable.png','icon-180.png','folha-coracao.jpg','folha-estrelas.jpg','folha-historia.jpg','folha-lua.jpg','folha-coracao-p.jpg','folha-estrelas-p.jpg','folha-historia-p.jpg','folha-lua-p.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

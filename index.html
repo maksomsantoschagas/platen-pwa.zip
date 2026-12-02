@@ -180,6 +180,12 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .note{font-size:12px;color:var(--mute);margin-top:14px}
 #printArea{display:none}
+/* leque de hastes */
+.fan{position:absolute;left:50%;width:calc(var(--cw)*1.9);height:calc(var(--cw)*1.9*.52);translate:-50% 0;bottom:calc((var(--ch) + var(--rh))/2 - 4px);pointer-events:none;display:none}
+.fan svg{display:block;width:100%;height:100%;overflow:visible}
+.fan .tb{transform-box:view-box;transform-origin:100px 100px}
+.car.leque .fan{display:block}.car.leque .cap2{opacity:0}.car.leque .stem{display:none}
+.fanp{width:84px;height:44px;display:block}.fanp svg{width:100%;height:100%;overflow:visible}
 /* cordinha de abajur */
 .pull{position:fixed;top:58px;right:max(12px,env(safe-area-inset-right));z-index:7;width:30px;height:156px;padding:0;border:0;background:none;cursor:pointer;touch-action:none;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
 .pull svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 0}
@@ -231,7 +237,7 @@ input[type=range]{width:150px;accent-color:var(--red);height:44px}
 <textarea id="ta" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" aria-label="Área de digitação"></textarea>
 
 <div class="charmrail" id="charms"></div>
-<div class="rail" id="rail"><div class="car" id="car" role="button" tabindex="0" aria-label="Cápsula: toque para o teclado, arraste para mudar a coluna, segure para a luminária"><div class="stem"></div><div class="cap2" id="cap2"><i></i><i></i><i></i></div></div></div>
+<div class="rail" id="rail"><div class="car" id="car" role="button" tabindex="0" aria-label="Cápsula: toque para o teclado, arraste para mudar a coluna, segure para a luminária"><div class="fan" id="fan"></div><div class="stem"></div><div class="cap2" id="cap2"><i></i><i></i><i></i></div></div></div>
 
 <nav class="qbar" aria-label="Barra rápida">
   <button class="qb" data-q="paper"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>Papel</button>
@@ -348,7 +354,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const RIBS=[['#1d1a17','Preta'],['#b3261e','Vermelha'],['#1f3f8f','Azul'],['#2f5d3a','Verde'],['#5a2a7a','Roxa'],['#6b4a2a','Sépia']];
 const COLS=['#f1ede4','#e2642c','#a9583a','#93a37f','#2f5fc0','#33363a','#e0ac2e','#7a2a33','#4a3656','#1f4f5c','#cf8a8a','#b7c23a'];
-const CAPS=[['classico','Clássico'],['voxel','Voxel'],['rocha','Rocha vulcânica'],['vidro','Vidro do mar'],['couro','Couro de sela'],['azulejo','Azulejo'],['chita','Chita'],['abobora','Abóbora']];
+const CAPS=[['classico','Clássico'],['voxel','Voxel'],['rocha','Rocha vulcânica'],['vidro','Vidro do mar'],['couro','Couro de sela'],['azulejo','Azulejo'],['chita','Chita'],['abobora','Abóbora'],['leque','Leque de hastes']];
 const PAPERS={lisa:{n:'Lisa'},pautada:{n:'Pautada',line:'#2f5fa84a'},coracao:{n:'Coração',img:1,line:'#0000003d'},estrelas:{n:'Céu dourado',img:1,line:'#d9b36a80',ink:'#efdcaa',dark:1},historia:{n:'História',img:1,line:'#5a3d1f50'},lua:{n:'Fases da lua',img:1,line:'#3c466055'}};
 const FLW=['#e2642c','#cf5a8a','#e0ac2e','#5a7fd0','#9a6bc4','#4f9a6a'];
 const DEF={hideKb:true,folha:'lisa',paper:'curved',ink:90,inkT:'nova',rib:0,fix:true,snd:true,sndT:'classica',vol:80,night:false,tone:38,light:60,beam:60,cshape:'classico',ccol:0,fin:'grafite',end:'bloco',charms:['cogumelo','estrela'],seal:'flor',sealL:'P',sealPhoto:'',margin:'nenhuma',paperSz:'A4'};
@@ -415,6 +421,17 @@ const letters=t=>(t.match(/[^\s]/g)||[]).length;
 if(typeof S.typed!=='number')S.typed=D.notes.reduce((a,n)=>a+letters(n.t||''),0);
 const isUnl=id=>{const u=UNL.find(x=>x[0]===id);return!!u&&S.typed>=u[1]};
 S.charms=S.charms.filter(isUnl);
+if(!S.lequeV){S.cshape='leque';S.lequeV=1}
+// leque de hastes: 26 hastes em meia-lua, uma por letra (a à esquerda, z à direita)
+const fanSVG=(n=26)=>{let g='';for(let i=0;i<n;i++){const a=(-84+i*168/(n-1)).toFixed(1);
+    g+=`<g class="tb" style="transform:rotate(${a}deg)" data-a="${a}"><line x1="100" y1="100" x2="100" y2="42" stroke="#9a9c9e" stroke-width="2.2" stroke-linecap="round"/><rect x="97" y="35" width="6" height="7" rx="1.3" fill="#d9b54a"/></g>`}
+  return `<svg viewBox="0 0 200 104" aria-hidden="true"><path d="M26 104a74 70 0 0 1 148 0z" fill="#1d1a17"/><path d="M36 104a64 60 0 0 1 128 0" fill="none" stroke="#34302c" stroke-width="2"/>${g}<path d="M76 104a24 20 0 0 1 48 0z" fill="#2a2724"/><circle cx="100" cy="100" r="3" fill="#8d8f91"/></svg>`};
+$('#fan').innerHTML=fanSVG();
+const ABC='abcdefghijklmnopqrstuvwxyz';
+const barFor=c=>{const k=(c||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const i=ABC.indexOf(k);return i>=0?i:(k.charCodeAt(0)||0)%26};
+const strikeBar=c=>{const bars=$$('#fan .tb');const b=bars[barFor(c)];if(!b||!b.animate)return;const a=b.dataset.a;
+  b.parentNode.insertBefore(b,b.parentNode.lastElementChild.previousElementSibling);
+  b.animate([{transform:`rotate(${a}deg)`,easing:'cubic-bezier(.3,0,.6,1)'},{transform:'rotate(0deg) translateY(-12px) scale(1,1.3)',offset:.42,easing:'cubic-bezier(.4,0,.6,1)'},{transform:`rotate(${a*0.1}deg)`,offset:.72},{transform:`rotate(${a}deg)`}],{duration:240,easing:'linear'})};
 let cur=null,model=[];
 const open=id=>{cur=D.notes.find(n=>n.id===id&&!n.del)||D.notes.find(n=>!n.del);if(!cur)cur=mk();
   D.cur=cur.id;const xs=new Set(cur.x||[]);model=[...cur.t].map((c,i)=>({c,x:xs.has(i)?1:0}));syncTa();render()};
@@ -448,7 +465,7 @@ let cRAF=0;const curveSoon=()=>{if(!cRAF)cRAF=requestAnimationFrame(curve)};
 const curve=()=>{cRAF=0;if(!railY)return;const on=S.paper==='curved';R.classList.toggle('curvedroll',on);
   const els=[...$$('#typed .ln'),$('#seal'),$('#hint')];
   const lh=parseFloat(getComputedStyle($('#typed')).lineHeight)||32,rh=$('#rail').offsetHeight,chh=$('#cap2').offsetHeight;
-  const Y0=railY-(chh/2-rh/2+34)-lh*2.8,Rr=Math.max(110,innerHeight*.24),top=Y0-Rr,W=innerWidth,H=innerHeight;
+  const Y0=railY-caretLift()-lh*2.8,Rr=Math.max(110,innerHeight*.24),top=Y0-Rr,W=innerWidth,H=innerHeight;
   for(const e of els){if(!e||e.offsetParent===null)continue;
     if(!on){if(e.style.transform){e.style.transform='';e.style.opacity=''}continue}
     const c=e.offsetParent.getBoundingClientRect().top+e.offsetTop+e.offsetHeight/2,d=Y0-c;
@@ -469,12 +486,13 @@ const curve=()=>{cRAF=0;if(!railY)return;const on=S.paper==='curved';R.classList
     if(y<dtop+6)break;if(y>H)continue;path+=`M${lx0} ${(y-dtop).toFixed(1)}H${lx1}`}
   const rp=$('#rulesP');rp.setAttribute('d',path);rp.setAttribute('stroke',P.line||'transparent')};
 addEventListener('scroll',curveSoon,{passive:true});
+const caretLift=()=>S.cshape==='leque'?Math.round($('#fan').offsetHeight*.86):($('#cap2').offsetHeight/2-$('#rail').offsetHeight/2+34);
 const layout=()=>{const vh=window.visualViewport?visualViewport.height:innerHeight;railY=Math.round(vh*.56);
   const sr=$('#sheet').getBoundingClientRect(),L=Math.max(-4,sr.left-14),Wd=Math.min(innerWidth+8,sr.width+28);
   for(const id of ['#rail','#charms']){const e=$(id);e.style.top=railY+'px';e.style.left=L+'px';e.style.width=Wd+'px';e.style.right='auto'}place();curveSoon()};
 const place=()=>{const c=$('#caret'),car=$('#car');if(!c||!railY)return;const sm=cr;cr=false;
   const r=c.getBoundingClientRect(),rh=$('#rail').offsetHeight,chh=$('#cap2').offsetHeight;
-  const dy=r.bottom-(railY-(chh/2-rh/2+34));if(Math.abs(dy)>1)scrollBy({top:dy,behavior:sm?'smooth':'auto'});
+  const dy=r.bottom-(railY-caretLift());if(Math.abs(dy)>1)scrollBy({top:dy,behavior:sm?'smooth':'auto'});
   const cw=car.offsetWidth,rl=$('#rail').getBoundingClientRect();let x=r.left-rl.left+4+r.width/2-cw/2;x=Math.max(22,Math.min(rl.width-cw-22,x));
   car.classList.toggle('cr',sm);car.style.left=x+'px';if(sm)swing(true)};
 // pêndulos: cada pingente tem ângulo e velocidade próprios
@@ -488,7 +506,7 @@ const drawCharms=()=>{const key=S.charms.join();if(key===chKey)return;chKey=key;
   $('#charms').innerHTML=S.charms.slice(0,4).map((id,i)=>CH[id]?`<div class="charm" style="left:${CHPOS[i]}%">${chSVG(id)}</div>`:'').join('');
   PH=$$('.charm').map((el,i)=>({el,a:0,v:0,L:1+i*.09,k:1-i*.06}))};
 const swing=big=>kick(big?-2.4:.5);
-const hit=()=>{const st=$('.stem');st.classList.remove('hit');void st.offsetWidth;st.classList.add('hit');
+const hit=c=>{if(S.cshape==='leque')strikeBar(c);const st=$('.stem');st.classList.remove('hit');void st.offsetWidth;st.classList.add('hit');
   const d=$('#cap2').children[1+(hitN++%2)];d.classList.add('on');setTimeout(()=>d.classList.remove('on'),110);kick(.35)};
 
 // sound — áudio liberado no primeiro toque (o celular exige um gesto)
@@ -535,7 +553,7 @@ ta.addEventListener('input',()=>{const nv=ta.value,ov=prev;let p=0;const m=Math.
   const room=LIM-live().length;if(add.length>room){add=add.slice(0,Math.max(0,room));$('#cc').classList.add('warn');clearTimeout(warnT);warnT=setTimeout(()=>$('#cc').classList.remove('warn'),1200);toast('Cada carta cabe até 3.000 caracteres')}
   add.forEach(c=>model.push({c,x:0}));gain(letters(add.join('')));
   if(add.length){lastAdd=model.length-1;if(add.at(-1)==='\n')cr=true;snd(add.at(-1)==='\n'?'bell':add.at(-1)===' '?'space':'key')}
-  if(add.length||hadRem)hit();
+  if(add.length||hadRem)hit(add.length?add.at(-1):'');
   prev=live();if(ta.value!==prev)ta.value=prev;endSel();commit();render();
   if(add.length&&add.at(-1)!=='\n')autoWrap()});
 // quebra de linha automática, como o carro de uma máquina de verdade
@@ -597,7 +615,7 @@ car.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||drag.lon
   if(!drag.moved){drag.moved=true;clearTimeout(drag.lp);car.classList.add('drag')}
   const cw=car.offsetWidth,rl=$('#rail').getBoundingClientRect(),l=Math.max(22,Math.min(rl.width-cw-22,drag.l0+dx));car.style.left=l+'px';
   const col=colAt(drag.m,rl.left+l+cw/2-drag.m.cw/2);if(col!==drag.col){drag.col=col;snd('tick');try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}
-    const st=$('.stem');st.classList.remove('hit');void st.offsetWidth;st.classList.add('hit');kick(Math.sign(dx)*-.6)}});
+    const st=$('.stem');st.classList.remove('hit');void st.offsetWidth;st.classList.add('hit');if(S.cshape==='leque')strikeBar(ABC[col%26]);kick(Math.sign(dx)*-.6)}});
 const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;clearTimeout(d.lp);car.classList.remove('drag','long');
   if(d.long)return;if(!d.moved){togKey(e);return}
   let add=[];if(d.col>d.cur)add=Array(d.col-d.cur).fill(' ');else if(d.col<d.cur){add=['\n',...Array(d.col).fill(' ')];cr=true}
@@ -682,7 +700,7 @@ const apply=()=>{$('#stage').classList.toggle('curved',S.paper==='curved');
   R.classList.toggle('deco',S.folha!=='lisa');R.classList.toggle('deco-img',!!P.img);R.classList.toggle('deco-plain',S.folha==='pautada');R.classList.toggle('deco-dark',!!P.dark);
   R.style.setProperty('--decoimg',P.img?`url("folha-${S.folha}.jpg")`:'none');
   $$('#sFolha .shp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.folha));R.classList.toggle('night',S.night);
-  R.style.setProperty('--cap',COLS[S.ccol]);$('#cap2').className='cap2 sh-'+S.cshape;
+  R.style.setProperty('--cap',COLS[S.ccol]);$('#cap2').className='cap2 sh-'+S.cshape;$('#car').classList.toggle('leque',S.cshape==='leque');
   $('#rail').className='rail fin-'+S.fin+' end-'+S.end;
   drawCharms();
   $('#seal').innerHTML=sealSVG();$('#sheet').dataset.mg=S.margin;
@@ -695,8 +713,8 @@ $('#sFolha').innerHTML=Object.entries(PAPERS).map(([k,v])=>`<button class="shp" 
 $('#sFolha').addEventListener('click',e=>{const b=e.target.closest('.shp');if(!b)return;S.folha=b.dataset.v;changed('folha')});
 $('#sRib').innerHTML=RIBS.map(([c,n],i)=>`<button class="dot" style="background:${c}" data-i="${i}" aria-label="Fita ${n}"></button>`).join('');
 $('#sCol').innerHTML=COLS.map((c,i)=>`<button class="dot" style="background:${c}" data-i="${i}" aria-label="Cor ${i+1}"></button>`).join('');
-$('#sShape').innerHTML=CAPS.map(([v,n])=>`<button class="shp" data-v="${v}"><span class="cap2 sh-${v}"><i></i><i></i><i></i></span>${n}</button>`).join('');
-const changed=k=>{if(k==='hideKb'&&!S.hideKb)setHW(false);apply();save();if(k==='folha'){cwC=0;render();layout()}curveSoon();if(k==='inkT')render();if(k==='rib'||k==='inkT')hit()};
+$('#sShape').innerHTML=CAPS.map(([v,n])=>`<button class="shp" data-v="${v}">${v==='leque'?`<span class="fanp">${fanSVG(14)}</span>`:`<span class="cap2 sh-${v}"><i></i><i></i><i></i></span>`}${n}</button>`).join('');
+const changed=k=>{if(k==='hideKb'&&!S.hideKb)setHW(false);apply();save();if(k==='folha'){cwC=0;render();layout()}if(k==='cshape')layout();curveSoon();if(k==='inkT')render();if(k==='rib'||k==='inkT')hit()};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
   if(e.target.type==='range')S[k]=+e.target.value;else if(e.target.type==='checkbox')return;else S[k]=e.target.value.trim().slice(0,2)||'P';changed(k)});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&e.target.type==='checkbox'){S[k]=e.target.checked;changed(k)}});
